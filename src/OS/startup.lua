@@ -1,3 +1,33 @@
+settings = {
+    playStartSound = true,
+    playStopSound = true,
+}
+if not fs.exists("/data/settings.json") then
+    if not fs.isDir("/data/") then
+        fs.makeDir("/data")
+    end
+    local file = fs.open("/data/settings.json","w")
+    file.write(textutils.serialiseJSON(settings))
+    file.close()
+end
+
+function load_settings()
+    local file = fs.open("/data/settings.json","r")
+    settings = textutils.unserialiseJSON(file.readAll())
+    file.close()
+end
+
+load_settings()
+
+function save_settings(importSettings)
+    if importSettings then
+        settings = importSettings
+    end
+    local file = fs.open("/data/settings.json","w")
+    file.write(textutils.serialiseJSON(settings))
+    file.close()
+end
+
 
 runfile = function(f)
   return loadfile(f, "t", _ENV)()
