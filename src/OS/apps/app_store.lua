@@ -8,13 +8,17 @@ local function ClearToBottom()
         term.clearLine()
     end
 end
-
+local message = ""
 local function getUserInput()
     while true do
+        term.clear()
+        term.setCursorPos(1,5)
+        term.clearLine()
+        term.write(message)
         if fs.exists("/temp/tempApp.lua") then
             fs.delete("/temp/tempApp.lua")
         end
-        writeBottomBar("type \"back\" to go back or type a","pastebin link to install")
+        writeBottomBar("type \"back\" to go back or type a","pastebin/raw git link to install")
         term.setCursorPos(1,6)
         term.clearLine()
         term.setTextColor(colors.yellow)
@@ -38,7 +42,7 @@ local function getUserInput()
         if not success or not fs.exists("/temp/tempApp.lua") then
             term.setCursorPos(1,5)
             term.clearLine()
-            term.write("Sorry, the pastebin/git did not work.")
+            message ="Sorry, the pastebin/git did not work."
         else 
             print(result)
             local file = fs.open("/temp/tempApp.lua","r")
@@ -47,7 +51,7 @@ local function getUserInput()
             if fileSignature ~= "--SoverignOS App" then
                 term.setCursorPos(1,5)
                 term.clearLine()
-                term.write("Sorry, the app specified was missing its signature, could not install.")
+                message = "Sorry, the app specified was missing its signature, could not install."
             else
                 local file = fs.open("/temp/tempApp.lua","r")
                 local code = file.readAll()
@@ -59,11 +63,11 @@ local function getUserInput()
                 if not success then
                     term.setCursorPos(1,5)
                     term.clearLine()
-                    term.write("Sorry, the installer failed.")
+                    message = "Sorry, the installer failed."
                 else
                     term.setCursorPos(1,5)
                     term.clearLine()
-                    term.write("Successfully installed program.")
+                    message = "Successfully installed program."
                 end
             end
         end
