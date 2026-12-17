@@ -2,6 +2,12 @@ if not fs.isDir("/temp") then
     fs.makeDir("/temp")
 end
 
+local function ClearToBottom()
+    for x=6,19 do
+        term.setCursorPos(1,x)
+        term.clearLine()
+    end
+end
 
 local function getUserInput()
     while true do
@@ -20,12 +26,19 @@ local function getUserInput()
         end
 
         local success,result = pcall(function ()
-            return shell.run("pastebin get "..userInput.." /temp/tempApp.lua")
+            return shell.run("pastebin get",userInput," /temp/tempApp.lua")
         end)
+        ClearToBottom()
+        if not fs.exists("/temp/tempApp.lua") then
+            local success,result = pcall(function ()
+                return shell.run("wget",userInput," /temp/tempApp.lua")
+            end)
+            ClearToBottom()
+        end
         if not success or not fs.exists("/temp/tempApp.lua") then
             term.setCursorPos(1,5)
             term.clearLine()
-            term.write("Sorry, the pastebin did not work.")
+            term.write("Sorry, the pastebin/git did not work.")
         else 
             print(result)
             local file = fs.open("/temp/tempApp.lua","r")
